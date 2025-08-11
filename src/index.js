@@ -4,6 +4,7 @@ const passport = require('passport');
 const morgan = require('morgan');
 const sequelize = require('./config/db.config');
 const authRoutes = require('./routes/auth.routes');
+const { notFound, globalErrorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 const port = 3000;
@@ -21,8 +22,12 @@ require('./middleware/passport')(passport);
 app.use('/api/auth', authRoutes);
 
 app.get('/', (req, res) => {
-  res.send('Hello, Budgetly API!');
+  res.send('Hello, Budgetly API with authentication!');
 });
+
+// Error Handling Middleware
+app.use(notFound);
+app.use(globalErrorHandler);
 
 async function startServer() {
   try {
