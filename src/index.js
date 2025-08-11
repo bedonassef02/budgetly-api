@@ -1,9 +1,22 @@
 process.loadEnvFile();
 const express = require('express');
+const passport = require('passport');
 const sequelize = require('./config/db.config');
+const authRoutes = require('./routes/auth.routes');
 
 const app = express();
 const port = 3000;
+
+// Middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+
+// Passport Middleware
+app.use(passport.initialize());
+require('./middleware/passport')(passport);
+
+// Routes
+app.use('/api/auth', authRoutes);
 
 app.get('/', (req, res) => {
   res.send('Hello, Budgetly API!');
@@ -11,8 +24,8 @@ app.get('/', (req, res) => {
 
 async function startServer() {
   try {
-    await sequelize.authenticate();
-    console.log('Database connection has been established successfully.');
+    await sequelize.sync(); // This creates the table if it doesn't exist
+    console.log('Database synced successfully.');
     app.listen(port, () => {
       console.log(`Server is running at http://localhost:${port}`);
     });
