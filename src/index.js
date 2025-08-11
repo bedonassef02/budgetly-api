@@ -7,6 +7,7 @@ const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
 const { notFound, globalErrorHandler } = require('./middleware/errorHandler');
 const logger = require('./config/logger'); // Import the logger
+const { metricsMiddleware, register } = require('./middleware/metrics'); // Import metrics
 
 const app = express();
 const port = 3000;
@@ -16,6 +17,9 @@ app.use(morgan('dev', { stream: { write: (message) => logger.http(message.trim()
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Apply metrics middleware
+app.use(metricsMiddleware);
+
 // Passport Middleware
 app.use(passport.initialize());
 require('./middleware/passport')(passport);
@@ -23,6 +27,12 @@ require('./middleware/passport')(passport);
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
+
+// Metrics endpoint for Prometheus
+app.get('/metrics', async (req, res) => {
+  res.setHeader('Content-Type', register.contentType);
+  res.end(await register.metrics());
+});
 
 app.get('/', (req, res) => {
   res.send('Hello, Budgetly API with authentication!');

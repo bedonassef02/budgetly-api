@@ -26,7 +26,7 @@ exports.globalErrorHandler = (err, req, res, next) => {
 
   // Handle Sequelize validation errors
   if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {
-    const errors = err.errors.map(el => el.message);
+    const errors = err.errors.map((el) => el.message);
     return res.status(400).json({
       status: 'fail',
       message: errors.join('; '),
