@@ -4,14 +4,15 @@ const passport = require('passport');
 const morgan = require('morgan');
 const sequelize = require('./config/db.config');
 const authRoutes = require('./routes/auth.routes');
-const userRoutes = require('./routes/user.routes'); // New import
+const userRoutes = require('./routes/user.routes');
 const { notFound, globalErrorHandler } = require('./middleware/errorHandler');
+const logger = require('./config/logger'); // Import the logger
 
 const app = express();
 const port = 3000;
 
 // Middleware
-app.use(morgan('dev'));
+app.use(morgan('dev', { stream: { write: (message) => logger.http(message.trim()) } })); // Use logger for HTTP requests
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -21,7 +22,7 @@ require('./middleware/passport')(passport);
 
 // Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/user', userRoutes); // New route
+app.use('/api/user', userRoutes);
 
 app.get('/', (req, res) => {
   res.send('Hello, Budgetly API with authentication!');
@@ -33,12 +34,13 @@ app.use(globalErrorHandler);
 
 async function startServer() {
   try {
-    console.log('Database connection has been established successfully.');
+    await sequelize.authenticate(); // Use authenticate instead of sync for production
+    logger.info('Database connection has been established successfully.');
     app.listen(port, () => {
-      console.log(`Server is running at http://localhost:${port}`);
+      logger.info(`Server is running at http://localhost:${port}`);
     });
   } catch (error) {
-    console.error('Unable to connect to the database:', error);
+    logger.error('Unable to connect to the database:', error);
   }
 }
 

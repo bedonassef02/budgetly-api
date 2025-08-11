@@ -1,4 +1,5 @@
 const { AppError } = require('../utils/errors');
+const logger = require('../config/logger'); // Import the logger
 
 // Handle 404 Not Found errors
 exports.notFound = (req, res, next) => {
@@ -8,6 +9,9 @@ exports.notFound = (req, res, next) => {
 
 // Global error handling middleware
 exports.globalErrorHandler = (err, req, res, next) => {
+  // Log the error
+  logger.error(err);
+
   // Default error values
   err.statusCode = err.statusCode || 500;
   err.status = err.status || 'error';
@@ -22,7 +26,7 @@ exports.globalErrorHandler = (err, req, res, next) => {
 
   // Handle Sequelize validation errors
   if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {
-    const errors = err.errors.map((el) => el.message);
+    const errors = err.errors.map(el => el.message);
     return res.status(400).json({
       status: 'fail',
       message: errors.join('; '),
@@ -30,7 +34,6 @@ exports.globalErrorHandler = (err, req, res, next) => {
   }
 
   // For all other unexpected errors, send a generic message
-  console.error('ERROR 💥', err);
   res.status(500).json({
     status: 'error',
     message: 'Something went wrong!',
