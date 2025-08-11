@@ -1,16 +1,11 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/user.model');
+const authService = require('../services/auth.service');
 
 exports.register = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    const newUser = await authService.registerUser(email, password);
 
-    const existingUser = await User.findOne({ where: { email } });
-    if (existingUser) {
-      return res.status(409).json({ message: 'Email already in use.' }); // 409 Conflict
-    }
-
-    const newUser = await User.create({ email, password });
     res.status(201).json({
       message: 'User registered successfully',
       user: {
