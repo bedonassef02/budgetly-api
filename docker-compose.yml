@@ -1,6 +1,25 @@
 version: '3.8'
 
 services:
+  # Your Node.js app service
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # ... your existing environment variables
+      NODE_ENV: development # Or production
+    depends_on:
+      - db
+      - prometheus # Add dependency on prometheus
+    # Add a healthcheck if you want
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:3000/metrics"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+
+  # Your PostgreSQL service
   db:
     image: postgres:13
     restart: always
@@ -9,10 +28,11 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  # Prometheus service
   prometheus:
     image: prom/prometheus:latest
     volumes:
@@ -20,8 +40,11 @@ services:
       - prometheus_data:/prometheus # Persistent data
     command: --config.file=/etc/prometheus/prometheus.yml --web.enable-remote-write-receiver --web.enable-lifecycle
     ports:
-      - '9090:9090'
+      - "9090:9090"
+    depends_on:
+      - app # Prometheus scrapes metrics from the app
 
+  # Grafana service
   grafana:
     image: grafana/grafana:latest
     volumes:
@@ -30,7 +53,7 @@ services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin # Change this in production!
     ports:
-      - '3001:3000' # Grafana's default port is 3000, map to 3001 to avoid conflict with app
+      - "3001:3000" # Grafana's default port is 3000, map to 3001 to avoid conflict with app
 
 volumes:
   pgdata:
