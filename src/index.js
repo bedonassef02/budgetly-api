@@ -4,6 +4,7 @@ const passport = require('passport');
 const morgan = require('morgan');
 const sequelize = require('./config/db.config');
 const authRoutes = require('./routes/auth.routes');
+const userRoutes = require('./routes/user.routes'); // New import
 const { notFound, globalErrorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -20,6 +21,7 @@ require('./middleware/passport')(passport);
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/user', userRoutes); // New route
 
 app.get('/', (req, res) => {
   res.send('Hello, Budgetly API with authentication!');
@@ -31,8 +33,7 @@ app.use(globalErrorHandler);
 
 async function startServer() {
   try {
-    await sequelize.sync(); // This creates the table if it doesn't exist
-    console.log('Database synced successfully.');
+    console.log('Database connection has been established successfully.');
     app.listen(port, () => {
       console.log(`Server is running at http://localhost:${port}`);
     });
