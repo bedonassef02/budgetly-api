@@ -31,12 +31,14 @@ router.post(
       }
       // If authentication successful, proceed to login controller
       req.logIn(user, { session: false }, (err) => {
-        if (err) { return next(err); }
+        if (err) {
+          return next(err);
+        }
         next();
       });
     })(req, res, next);
   },
-  authController.login
+  authController.login,
 );
 
 module.exports = router;

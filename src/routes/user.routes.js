@@ -6,10 +6,6 @@ const router = express.Router();
 // @route   GET /api/user/profile
 // @desc    Get user profile data
 // @access  Private
-router.get(
-  '/profile',
-  passport.authenticate('jwt', { session: false }),
-  userController.getProfile
-);
+router.get('/profile', passport.authenticate('jwt', { session: false }), userController.getProfile);
 
 module.exports = router;

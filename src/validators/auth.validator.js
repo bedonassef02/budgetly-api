@@ -10,10 +10,10 @@ const registerRules = () => {
 };
 
 const loginRules = () => {
-    return [
-        body('email').isEmail().withMessage('Must be a valid email address').normalizeEmail(),
-        body('password').notEmpty().withMessage('Password is required'),
-    ];
+  return [
+    body('email').isEmail().withMessage('Must be a valid email address').normalizeEmail(),
+    body('password').notEmpty().withMessage('Password is required'),
+  ];
 };
 
 module.exports = {
