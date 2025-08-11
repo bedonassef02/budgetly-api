@@ -3,7 +3,7 @@ const passport = require('passport');
 const authController = require('../controllers/auth.controller');
 const { registerRules, loginRules } = require('../validators/auth.validator');
 const validate = require('../middleware/validate');
-const { authLimiter } = require('../middleware/rateLimiter'); // New import
+const { authLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 
 // @route   POST /api/auth/register
@@ -19,7 +19,22 @@ router.post(
   authLimiter,
   loginRules(),
   validate,
-  passport.authenticate('local', { session: false }),
+  (req, res, next) => {
+    passport.authenticate('local', { session: false }, (err, user, info) => {
+      if (err) {
+        return next(err);
+      }
+      if (!user) {
+        // Authentication failed (e.g., incorrect email/password)
+        return res.status(401).json({ message: info.message || 'Authentication failed' });
+      }
+      // If authentication successful, proceed to login controller
+      req.logIn(user, { session: false }, (err) => {
+        if (err) { return next(err); }
+        next();
+      });
+    })(req, res, next);
+  },
   authController.login
 );
 
