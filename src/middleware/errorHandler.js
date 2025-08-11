@@ -1,19 +1,38 @@
-// Catches requests that fall through all other routes.
-const notFound = (req, res, next) => {
-  const error = new Error(`Not Found - ${req.originalUrl}`);
-  res.status(404);
+const { AppError } = require('../utils/errors');
+
+// Handle 404 Not Found errors
+exports.notFound = (req, res, next) => {
+  const error = new AppError(`Can't find ${req.originalUrl} on this server!`, 404);
   next(error);
 };
 
-// Catches all errors (sync and async) and sends a formatted response.
-const globalErrorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  res.status(statusCode);
-  res.json({
-    message: err.message,
-    // Provide stack trace only in development environment
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+// Global error handling middleware
+exports.globalErrorHandler = (err, req, res, next) => {
+  // Default error values
+  err.statusCode = err.statusCode || 500;
+  err.status = err.status || 'error';
+
+  // Handle specific AppError instances
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({
+      status: err.status,
+      message: err.message,
+    });
+  }
+
+  // Handle Sequelize validation errors
+  if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {
+    const errors = err.errors.map(el => el.message);
+    return res.status(400).json({
+      status: 'fail',
+      message: errors.join('; '),
+    });
+  }
+
+  // For all other unexpected errors, send a generic message
+  console.error('ERROR 💥', err);
+  res.status(500).json({
+    status: 'error',
+    message: 'Something went wrong!',
   });
 };
-
-module.exports = { notFound, globalErrorHandler };

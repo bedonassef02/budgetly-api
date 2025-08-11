@@ -4,6 +4,7 @@ const authController = require('../controllers/auth.controller');
 const { registerRules, loginRules } = require('../validators/auth.validator');
 const validate = require('../middleware/validate');
 const { authLimiter } = require('../middleware/rateLimiter');
+const { UnauthorizedError } = require('../utils/errors'); // Import UnauthorizedError
 const router = express.Router();
 
 // @route   POST /api/auth/register
@@ -26,7 +27,7 @@ router.post(
       }
       if (!user) {
         // Authentication failed (e.g., incorrect email/password)
-        return res.status(401).json({ message: info.message || 'Authentication failed' });
+        return next(new UnauthorizedError(info.message || 'Authentication failed')); // Use UnauthorizedError
       }
       // If authentication successful, proceed to login controller
       req.logIn(user, { session: false }, (err) => {
