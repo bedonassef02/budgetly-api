@@ -27,6 +27,7 @@ require('./middleware/passport')(passport);
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/accounts', accountRoutes);
 
 // Metrics endpoint for Prometheus
 app.get('/metrics', async (req, res) => {
