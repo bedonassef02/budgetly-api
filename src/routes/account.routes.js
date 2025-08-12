@@ -1,6 +1,8 @@
 const express = require('express');
 const passport = require('passport');
 const accountController = require('../controllers/account.controller');
+const validate = require('../middleware/validate');
+const { accountRules } = require('../validators/account.validator');
 const router = express.Router();
 
 // @route   GET /api/accounts
@@ -11,7 +13,7 @@ router.get('/', passport.authenticate('jwt', { session: false }), accountControl
 // @route   POST /api/accounts
 // @desc    Create a new account
 // @access  Private
-router.post('/', passport.authenticate('jwt', { session: false }), accountController.createAccount);
+router.post('/', passport.authenticate('jwt', { session: false }), accountRules(), validate, accountController.createAccount);
 
 // @route   GET /api/accounts/:id
 // @desc    Get a specific account by ID
@@ -21,7 +23,7 @@ router.get('/:id', passport.authenticate('jwt', { session: false }), accountCont
 // @route   PUT /api/accounts/:id
 // @desc    Update an account
 // @access  Private
-router.put('/:id', passport.authenticate('jwt', { session: false }), createAccountRules(), validate, accountController.updateAccount);
+router.put('/:id', passport.authenticate('jwt', { session: false }), accountRules(), validate, accountController.updateAccount);
 
 // @route   DELETE /api/accounts/:id
 // @desc    Delete an account
