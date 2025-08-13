@@ -5,7 +5,7 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - '3000:3000'
     environment:
       # ... your existing environment variables
       NODE_ENV: development # Or production
@@ -28,7 +28,7 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -40,7 +40,7 @@ services:
       - prometheus_data:/prometheus # Persistent data
     command: --config.file=/etc/prometheus/prometheus.yml --web.enable-remote-write-receiver --web.enable-lifecycle
     ports:
-      - "9090:9090"
+      - '9090:9090'
     depends_on:
       - app # Prometheus scrapes metrics from the app
 
@@ -53,7 +53,7 @@ services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin # Change this in production!
     ports:
-      - "3001:3000" # Grafana's default port is 3000, map to 3001 to avoid conflict with app
+      - '3001:3000' # Grafana's default port is 3000, map to 3001 to avoid conflict with app
 
 volumes:
   pgdata:

@@ -13,21 +13,41 @@ router.get('/', passport.authenticate('jwt', { session: false }), accountControl
 // @route   POST /api/accounts
 // @desc    Create a new account
 // @access  Private
-router.post('/', passport.authenticate('jwt', { session: false }), accountRules(), validate, accountController.createAccount);
+router.post(
+  '/',
+  passport.authenticate('jwt', { session: false }),
+  accountRules(),
+  validate,
+  accountController.createAccount,
+);
 
 // @route   GET /api/accounts/:id
 // @desc    Get a specific account by ID
 // @access  Private
-router.get('/:id', passport.authenticate('jwt', { session: false }), accountController.getAccountById);
+router.get(
+  '/:id',
+  passport.authenticate('jwt', { session: false }),
+  accountController.getAccountById,
+);
 
 // @route   PUT /api/accounts/:id
 // @desc    Update an account
 // @access  Private
-router.put('/:id', passport.authenticate('jwt', { session: false }), accountRules(), validate, accountController.updateAccount);
+router.put(
+  '/:id',
+  passport.authenticate('jwt', { session: false }),
+  accountRules(),
+  validate,
+  accountController.updateAccount,
+);
 
 // @route   DELETE /api/accounts/:id
 // @desc    Delete an account
 // @access  Private
-router.delete('/:id', passport.authenticate('jwt', { session: false }), accountController.deleteAccount);
+router.delete(
+  '/:id',
+  passport.authenticate('jwt', { session: false }),
+  accountController.deleteAccount,
+);
 
 module.exports = router;

@@ -6,16 +6,17 @@ This document outlines the requirements for a Personal Finance Tracker API. The 
 
 ## 2. Core Features
 
-*   **User Authentication:** Secure user registration and login.
-*   **Account Management:** Ability to add and manage multiple financial accounts (e.g., checking, savings, credit card).
-*   **Transaction Tracking:** Record income and expenses with details like amount, date, description, and category.
-*   **Category Management:** Create and manage custom spending categories.
-*   **Budgeting:** Set monthly or weekly budgets for specific categories.
-*   **Reporting:** Generate simple reports (e.g., spending by category, income vs. expense).
+- **User Authentication:** Secure user registration and login.
+- **Account Management:** Ability to add and manage multiple financial accounts (e.g., checking, savings, credit card).
+- **Transaction Tracking:** Record income and expenses with details like amount, date, description, and category.
+- **Category Management:** Create and manage custom spending categories.
+- **Budgeting:** Set monthly or weekly budgets for specific categories.
+- **Reporting:** Generate simple reports (e.g., spending by category, income vs. expense).
 
 ## 3. Data Models
 
 ### User
+
 - `userId` (Primary Key)
 - `username` (String, Unique)
 - `email` (String, Unique)
@@ -23,6 +24,7 @@ This document outlines the requirements for a Personal Finance Tracker API. The 
 - `createdAt` (Timestamp)
 
 ### Account
+
 - `accountId` (Primary Key)
 - `userId` (Foreign Key)
 - `accountName` (String)
@@ -31,6 +33,7 @@ This document outlines the requirements for a Personal Finance Tracker API. The 
 - `createdAt` (Timestamp)
 
 ### Transaction
+
 - `transactionId` (Primary Key)
 - `accountId` (Foreign Key)
 - `userId` (Foreign Key)
@@ -42,11 +45,13 @@ This document outlines the requirements for a Personal Finance Tracker API. The 
 - `createdAt` (Timestamp)
 
 ### Category
+
 - `categoryId` (Primary Key)
 - `userId` (Foreign Key)
 - `name` (String)
 
 ### Budget
+
 - `budgetId` (Primary Key)
 - `userId` (Foreign Key)
 - `categoryId` (Foreign Key)
@@ -60,10 +65,12 @@ This document outlines the requirements for a Personal Finance Tracker API. The 
 All endpoints will be prefixed with `/api`.
 
 ### Authentication (`/auth`)
+
 - `POST /register`: Register a new user.
 - `POST /login`: Log in a user and return a JWT.
 
 ### Accounts (`/accounts`)
+
 - `GET /`: Get all accounts for the authenticated user.
 - `POST /`: Create a new account.
 - `GET /:id`: Get a specific account by ID.
@@ -71,6 +78,7 @@ All endpoints will be prefixed with `/api`.
 - `DELETE /:id`: Delete an account.
 
 ### Transactions (`/transactions`)
+
 - `GET /`: Get all transactions for the authenticated user (with filtering options).
 - `POST /`: Add a new transaction.
 - `GET /:id`: Get a specific transaction by ID.
@@ -78,12 +86,14 @@ All endpoints will be prefixed with `/api`.
 - `DELETE /:id`: Delete a transaction.
 
 ### Categories (`/categories`)
+
 - `GET /`: Get all categories for the authenticated user.
 - `POST /`: Create a new category.
 - `PUT /:id`: Update a category.
 - `DELETE /:id`: Delete a category.
 
 ### Budgets (`/budgets`)
+
 - `GET /`: Get all budgets for the authenticated user.
 - `POST /`: Create a new budget.
 - `GET /:id`: Get a specific budget by ID.

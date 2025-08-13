@@ -22,14 +22,19 @@ describe('AuthService', () => {
       const newUser = await AuthService.registerUser('test@example.com', 'password123');
 
       expect(User.findOne).toHaveBeenCalledWith({ where: { email: 'test@example.com' } });
-      expect(User.create).toHaveBeenCalledWith({ email: 'test@example.com', password: 'password123' });
+      expect(User.create).toHaveBeenCalledWith({
+        email: 'test@example.com',
+        password: 'password123',
+      });
       expect(newUser).toEqual({ id: 1, email: 'test@example.com' });
     });
 
     it('should throw ConflictError if email already exists', async () => {
       User.findOne.mockResolvedValue({ id: 1, email: 'test@example.com' }); // User already exists
 
-      await expect(AuthService.registerUser('test@example.com', 'password123')).rejects.toThrow(ConflictError);
+      await expect(AuthService.registerUser('test@example.com', 'password123')).rejects.toThrow(
+        ConflictError,
+      );
       expect(User.findOne).toHaveBeenCalledWith({ where: { email: 'test@example.com' } });
       expect(User.create).not.toHaveBeenCalled();
     });

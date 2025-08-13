@@ -61,7 +61,7 @@ describe('authController', () => {
       expect(jwt.sign).toHaveBeenCalledWith(
         { id: 1, email: 'test@example.com' },
         process.env.JWT_SECRET,
-        { expiresIn: '1h' }
+        { expiresIn: '1h' },
       );
       expect(mockRes.json).toHaveBeenCalledWith({
         message: 'Logged in successfully',
@@ -73,7 +73,5 @@ describe('authController', () => {
       });
       expect(mockNext).not.toHaveBeenCalled();
     });
-
-    
   });
 });
